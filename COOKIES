@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Portal - Boas-vindas & Notícias</title>
+  <style>
+    :root{--bg:#f5f7fb;--card:#ffffff;--accent:#0069ff;--muted:#6b7280;--text:#0f172a}
+    [data-theme="dark"]{--bg:#0b1220;--card:#071025;--accent:#4f9cff;--muted:#9aa6bf;--text:#e6eef8}
+    *{box-sizing:border-box}
+    body{font-family:Inter,system-ui,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+    .container{width:100%;max-width:1000px}
+    .card{background:var(--card);border-radius:12px;box-shadow:0 6px 24px rgba(20,20,40,0.06);padding:20px}
+    header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+    .brand{display:flex;flex-direction:column}
+    h1{margin:0;font-size:18px}
+    .username{font-weight:600}
+    nav{display:flex;gap:8px}
+    button,select{padding:8px 10px;border-radius:8px;border:1px solid #e6e9ef;background:transparent;cursor:pointer}
+    .primary{background:var(--accent);color:#fff;border:0}
+    .grid{display:grid;grid-template-columns:1fr 340px;gap:18px}
+    .panel{padding:14px;border-radius:10px;background:rgba(255,255,255,0.02)}
+    label{display:block;margin-bottom:6px;font-size:13px}
+    input[type=text],input[type=password]{width:100%;padding:8px 10px;border:1px solid #e6e9ef;border-radius:8px;background:transparent}
+    .tabs{display:flex;gap:6px;margin:10px 0;flex-wrap:wrap}
+    .tab{padding:8px 10px;border-radius:8px;border:1px solid #e6e9ef;cursor:pointer}
+    .tab.active{background:var(--accent);color:#fff;border:0}
+    ul.news{list-style:none;padding:0;margin:0}
+    ul.news li{padding:10px;border-bottom:1px solid rgba(0,0,0,0.06)}
+    .small{font-size:13px;color:var(--muted)}
+    .counter{font-weight:700}
+    .hidden{display:none}
+    @media(max-width:880px){.grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <header>
+        <div class="brand">
+          <h1>Portal de Notícias</h1>
+          <div class="small">Usuário: <span id="headerName" class="username">visitante</span></div>
+        </div>
+        <nav>
+          <button id="btnHome" class="tab primary">Principal</button>
+          <button id="btnNews" class="tab">Notícias</button>
+          <select id="themeToggle" title="Tema">
+            <option value="light">Claro</option>
+            <option value="dark">Escuro</option>
+          </select>
+          <button id="logoutBtn" class="hidden">Logout</button>
+        </nav>
+      </header>
+
+      <div id="loginArea" class="grid panel">
+        <div>
+          <h2>Entrar no Portal</h2>
+          <p class="small">Use um dos perfis cadastrados (usuários fixos).</p>
+          <div style="margin-top:10px">
+            <label for="name">Nome de usuário</label>
+            <input id="name" type="text" autocomplete="username" />
+          </div>
+          <div style="margin-top:10px">
+            <label for="password">Senha</label>
+            <input id="password" type="password" autocomplete="current-password" />
+          </div>
+          <div style="margin-top:12px;display:flex;gap:8px">
+            <button id="loginBtn" class="primary">Entrar</button>
+            <button id="demoBtn">Entrar (demo)</button>
+          </div>
+          <p class="small" style="margin-top:12px">Perfis de exemplo: usuario: <strong>ana</strong> senha: <strong>123</strong> • <strong>bruno</strong>/<strong>456</strong> • <strong>carla</strong>/<strong>789</strong></p>
+        </div>
+        <div>
+          <h3>Sobre</h3>
+          <p class="small">Portal de exemplo que demonstra autenticação com perfis fixos, sessão no navegador, contador de visitas por sessão, notícias filtráveis por categoria e tema persistente por 30 minutos.</p>
+        </div>
+      </div>
+
+      <main id="appArea" class="hidden">
+        <div class="grid">
+          <div>
+            <section id="homeView" class="panel">
+              <h2 id="welcomeTitle">Boas-vindas</h2>
+              <p id="welcomeMsg" class="small">Você está autenticado(a).</p>
+              <p class="small">Acessos nesta sessão: <span id="visitCount" class="counter">0</span></p>
+              <div style="margin-top:12px">
+                <h3>Notícias</h3>
+                <div class="tabs" id="categoryTabs"></div>
+                <ul id="newsList" class="news"></ul>
+              </div>
+            </section>
+          </div>
+
+          <aside class="panel">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+              <div>
+                <div class="small">Usuário</div>
+                <div id="sideName" class="username">-</div>
+              </div>
+              <div>
+                <button id="logoutBtnAside">Logout</button>
+              </div>
+            </div>
+
+            <div style="margin-top:8px">
+              <label for="themeShort">Tema (persistência 30 min)</label>
+              <select id="themeShort">
+                <option value="light">Claro</option>
+                <option value="dark">Escuro</option>
+              </select>
+            </div>
+
+            <div style="margin-top:14px">
+              <h4>Última categoria escolhida</h4>
+              <div id="lastCategory" class="small">nenhuma</div>
+            </div>
+          </aside>
+        </div>
+
+        <section id="articleView" class="hidden panel" style="margin-top:14px">
+          <button id="backToNews" style="margin-bottom:8px">← Voltar</button>
+          <h2 id="articleTitle"></h2>
+          <p id="articleMeta" class="small"></p>
+          <div id="articleContent" style="margin-top:10px"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const USERS = [
+      { usuario: 'ana', senha: '123', nome: 'Ana Oliveira', perfil: 'Admin', curso: 'Tecnologia da Informação', permissoes: 'Acesso total' },
+      { usuario: 'bruno', senha: '456', nome: 'Bruno Silva', perfil: 'Aluno', curso: 'Engenharia de Software', permissoes: 'Acesso aos estudos' },
+      { usuario: 'carla', senha: '789', nome: 'Carla Mendes', perfil: 'Professor', curso: 'Ciência da Computação', permissoes: 'Gerenciar conteúdos' }
+    ];
+
+    const NEWS = {
+      Esportes: [
+        { id:'e1', title:'Time A conquista campeonato', summary:'Partida emocionante e virada nos minutos finais.', content:'Detalhes completos da partida: gols, melhores momentos e entrevistas.' },
+        { id:'e2', title:'Jogador X anuncia aposentadoria', summary:'Fim de carreira do atleta após 15 anos.', content:'Depoimento do jogador e retrospecto dos principais feitos.' },
+        { id:'e3', title:'Reta final do torneio nacional', summary:'Quais são os favoritos para a final?', content:'Análise das equipes, tabelas e desempenho.' }
+      ],
+      Entretenimento: [
+        { id:'ent1', title:'Filme Y lidera bilheteria', summary:'Lançamento bate recordes no fim de semana.', content:'Crítica, bilheteria e curiosidades sobre a produção.' },
+        { id:'ent2', title:'Festival anuncia lineup', summary:'Artistas nacionais e internacionais confirmados.', content:'Programação completa e ingressos.' },
+        { id:'ent3', title:'Série Z ganha nova temporada', summary:'Retorno esperado pelos fãs após pausa.', content:'O que esperar da nova temporada e teorias.' }
+      ],
+      Lazer: [
+        { id:'l1', title:'Roteiro de fim de semana', summary:'Sugestões para aproveitar a cidade.', content:'Sugestões de passeios, restaurantes e parques.' },
+        { id:'l2', title:'Parque X reabre com novidades', summary:'Área infantil ampliada e nova exposição.', content:'Horários, ingressos e atrações da reabertura.' },
+        { id:'l3', title:'Eventos gratuitos no mês', summary:'Programação cultural para toda a família.', content:'Detalhes dos eventos e como participar.' }
+      ]
+    };
+
+    const THEME_KEY = 'portal_theme';
+    const THEME_TS_KEY = 'portal_theme_ts';
+    const LAST_CAT_KEY = 'portal_last_category';
+
+    const loginArea = document.getElementById('loginArea');
+    const appArea = document.getElementById('appArea');
+    const nameInput = document.getElementById('name');
+    const passInput = document.getElementById('password');
+    const loginBtn = document.getElementById('loginBtn');
+    const demoBtn = document.getElementById('demoBtn');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const logoutBtnAside = document.getElementById('logoutBtnAside');
+    const headerName = document.getElementById('headerName');
+    const sideName = document.getElementById('sideName');
+    const welcomeTitle = document.getElementById('welcomeTitle');
+    const visitCountEl = document.getElementById('visitCount');
+    const newsList = document.getElementById('newsList');
+    const categoryTabs = document.getElementById('categoryTabs');
+    const lastCategoryEl = document.getElementById('lastCategory');
+    const themeToggle = document.getElementById('themeToggle');
+    const themeShort = document.getElementById('themeShort');
+    const btnHome = document.getElementById('btnHome');
+    const btnNews = document.getElementById('btnNews');
+    const articleView = document.getElementById('articleView');
+    const articleTitle = document.getElementById('articleTitle');
+    const articleMeta = document.getElementById('articleMeta');
+    const articleContent = document.getElementById('articleContent');
+    const backToNews = document.getElementById('backToNews');
+
+    function setTheme(theme){
+      if(theme==='dark') document.documentElement.setAttribute('data-theme','dark');
+      else document.documentElement.removeAttribute('data-theme');
+      localStorage.setItem(THEME_KEY,theme);
+      localStorage.setItem(THEME_TS_KEY,String(Date.now()));
+      themeToggle.value = theme;
+      themeShort.value = theme;
+    }
+
+    function restoreThemeIfValid(){
+      const theme = localStorage.getItem(THEME_KEY);
+      const ts = Number(localStorage.getItem(THEME_TS_KEY) || '0');
+      if(!theme) return;
+      const now = Date.now();
+      if(now - ts <= 30 * 60 * 1000){
+        setTheme(theme);
+      } else {
+        localStorage.removeItem(THEME_KEY);
+        localStorage.removeItem(THEME_TS_KEY);
+      }
+    }
+
+    function showLogin(){
+      loginArea.classList.remove('hidden');
+      appArea.classList.add('hidden');
+      logoutBtn.classList.add('hidden');
+      logoutBtnAside.classList.add('hidden');
+      headerName.textContent = 'visitante';
+      sideName.textContent = '-';
+      visitCountEl.textContent = '0';
+      document.getElementById('homeView').classList.remove('hidden');
+      articleView.classList.add('hidden');
+    }
+
+    function showApp(user){
+      loginArea.classList.add('hidden');
+      appArea.classList.remove('hidden');
+      logoutBtn.classList.remove('hidden');
+      logoutBtnAside.classList.remove('hidden');
+      headerName.textContent = user.nome;
+      sideName.textContent = user.nome;
+      welcomeTitle.textContent = `Boas-vindas, ${user.nome}!`;
+      let count = Number(sessionStorage.getItem('visitCounter') || '0');
+      count += 1;
+      sessionStorage.setItem('visitCounter',String(count));
+      visitCountEl.textContent = String(count);
+    }
+
+    function renderCategoryTabs(selected){
+      categoryTabs.innerHTML = '';
+      Object.keys(NEWS).forEach(cat=>{
+        const btn = document.createElement('button');
+        btn.className = 'tab' + (cat===selected? ' active':'');
+        btn.textContent = cat;
+        btn.addEventListener('click',()=>selectCategory(cat));
+        categoryTabs.appendChild(btn);
+      });
+    }
+
+    function selectCategory(cat){
+      localStorage.setItem(LAST_CAT_KEY,cat);
+      lastCategoryEl.textContent = cat;
+      renderNews(cat);
+      Array.from(categoryTabs.children).forEach(b=>b.classList.toggle('active', b.textContent===cat));
+    }
+
+    function renderNews(cat){
+      newsList.innerHTML = '';
+      const items = NEWS[cat] || [];
+      items.forEach(item=>{
+        const li = document.createElement('li');
+        li.innerHTML = `<strong>${item.title}</strong><div class="small">${item.summary}</div><div style="margin-top:6px"><button data-id="${item.id}" data-cat="${cat}">Abrir notícia</button></div>`;
+        const btn = li.querySelector('button');
+        btn.addEventListener('click',()=>openArticle(item.id,cat));
+        newsList.appendChild(li);
+      });
+    }
+
+    function openArticle(id,cat){
+      const item = (NEWS[cat]||[]).find(i=>i.id===id);
+      if(!item) return;
+      articleTitle.textContent = item.title;
+      articleMeta.textContent = `Categoria: ${cat}`;
+      articleContent.textContent = item.content;
+      articleView.classList.remove('hidden');
+      document.getElementById('homeView').classList.add('hidden');
+    }
+
+    backToNews.addEventListener('click',()=>{
+      articleView.classList.add('hidden');
+      document.getElementById('homeView').classList.remove('hidden');
+    });
+
+    loginBtn.addEventListener('click',()=>{
+      const u = nameInput.value.trim();
+      const p = passInput.value;
+      if(!u||!p){ alert('Preencha nome e senha'); return; }
+      const found = USERS.find(x=>x.usuario===u && x.senha===p);
+      if(found){
+        sessionStorage.setItem('loggedUser',JSON.stringify(found));
+        sessionStorage.removeItem('visitCounter');
+        showApp(found);
+        const last = localStorage.getItem(LAST_CAT_KEY);
+        renderCategoryTabs(last || 'Esportes');
+        if(last) selectCategory(last);
+        else renderNews('Esportes');
+      } else {
+        alert('Credenciais inválidas');
+      }
+    });
+
+    demoBtn.addEventListener('click',()=>{
+      const demo = USERS[0];
+      sessionStorage.setItem('loggedUser',JSON.stringify(demo));
+      sessionStorage.removeItem('visitCounter');
+      showApp(demo);
+      const last = localStorage.getItem(LAST_CAT_KEY);
+      renderCategoryTabs(last || 'Esportes');
+      if(last) selectCategory(last);
+      else renderNews('Esportes');
+    });
+
+    function doLogout(){
+      sessionStorage.removeItem('loggedUser');
+      sessionStorage.removeItem('visitCounter');
+      showLogin();
+    }
+
+    logoutBtn.addEventListener('click',doLogout);
+    logoutBtnAside.addEventListener('click',doLogout);
+
+    themeToggle.addEventListener('change',(e)=>setTheme(e.target.value));
+    themeShort.addEventListener('change',(e)=>setTheme(e.target.value));
+
+    btnHome.addEventListener('click',()=>{
+      articleView.classList.add('hidden');
+      document.getElementById('homeView').classList.remove('hidden');
+    });
+
+    btnNews.addEventListener('click',()=>{
+      document.getElementById('homeView').scrollIntoView({behavior:'smooth'});
+    });
+
+    window.addEventListener('DOMContentLoaded',()=>{
+      restoreThemeIfValid();
+      const t = localStorage.getItem(THEME_KEY) || 'light';
+      themeToggle.value = t;
+      themeShort.value = t;
+      const userJson = sessionStorage.getItem('loggedUser');
+      if(userJson){
+        const user = JSON.parse(userJson);
+        showApp(user);
+        const last = localStorage.getItem(LAST_CAT_KEY);
+        renderCategoryTabs(last || 'Esportes');
+        if(last) selectCategory(last);
+        else renderNews('Esportes');
+      } else {
+        showLogin();
+        renderCategoryTabs('Esportes');
+        renderNews('Esportes');
+      }
+    });
+  </script>
+</body>
+</html>
